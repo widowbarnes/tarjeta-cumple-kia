@@ -1,0 +1,206 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:#0d0d2b;font-family:'Lato',sans-serif;overflow-x:hidden;overflow-y:auto;min-height:100%;}
+canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+
+#scene{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 20px 60px;}
+
+#card-closed{
+  cursor:pointer;
+  width:320px;max-width:92vw;
+  background:linear-gradient(145deg,#1e1040,#2d1b69);
+  border:1.5px solid rgba(200,160,255,0.4);
+  border-radius:20px;
+  padding:44px 30px 38px;
+  text-align:center;
+  box-shadow:0 0 40px rgba(150,80,255,0.25),0 0 80px rgba(150,80,255,0.1);
+  transition:transform 0.3s,box-shadow 0.3s;
+  animation:fadeIn 1s ease forwards;
+  position:relative;
+  overflow:hidden;
+}
+#card-closed::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(200,160,255,0.8),transparent);}
+#card-closed:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 0 60px rgba(168,85,247,0.5);}
+.ribbon{position:absolute;top:50%;left:0;right:0;height:1.5px;background:linear-gradient(90deg,transparent,rgba(200,160,255,0.45),transparent);}
+.ribbon2{position:absolute;top:0;bottom:0;left:50%;width:1.5px;background:linear-gradient(180deg,transparent,rgba(200,160,255,0.45),transparent);}
+.bow{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:26px;}
+.closed-label{font-size:11px;letter-spacing:3px;color:#a78bda;text-transform:uppercase;margin-bottom:14px;}
+.closed-name{font-family:'Playfair Display',serif;font-size:54px;color:#fff;line-height:1;text-shadow:0 0 30px rgba(200,150,255,0.7);}
+.closed-sub{font-family:'Playfair Display',serif;font-style:italic;color:#c4a8f0;font-size:16px;margin-top:8px;}
+.closed-icon{font-size:50px;margin:18px 0 14px;filter:drop-shadow(0 0 12px rgba(200,140,255,0.6));animation:float 3s ease-in-out infinite;}
+.tap-hint{font-size:12px;color:rgba(180,150,255,0.6);margin-top:18px;letter-spacing:1px;animation:blink 2s ease-in-out infinite;}
+
+#card-open{
+  display:none;
+  width:560px;max-width:96vw;
+  animation:openCard 0.7s cubic-bezier(0.34,1.56,0.64,1) forwards;
+  opacity:0;
+}
+.card-top{
+  background:linear-gradient(135deg,#1e1040,#2d1b69);
+  border:1.5px solid rgba(200,160,255,0.35);
+  border-bottom:none;
+  border-radius:20px 20px 0 0;
+  padding:32px 36px 26px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.card-top::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(200,160,255,0.8),transparent);}
+.open-name{font-family:'Playfair Display',serif;font-size:clamp(30px,7vw,50px);color:#fff;text-shadow:0 0 30px rgba(200,150,255,0.6);}
+.open-icon{font-size:50px;margin:14px 0 8px;filter:drop-shadow(0 0 14px rgba(200,140,255,0.6));animation:float 3s ease-in-out infinite;}
+.open-sub{font-family:'Playfair Display',serif;font-style:italic;color:#c4a8f0;font-size:15px;}
+.divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(200,160,255,0.4),transparent);}
+.card-inner{
+  background:rgba(15,8,40,0.7);
+  border:1.5px solid rgba(200,160,255,0.25);
+  border-top:none;
+  border-radius:0 0 20px 20px;
+  padding:28px 36px 36px;
+  backdrop-filter:blur(8px);
+}
+.msg-header{font-size:11px;letter-spacing:2.5px;color:#a78bda;text-transform:uppercase;text-align:center;margin-bottom:18px;}
+.message{color:rgba(255,255,255,0.87);font-size:14.5px;line-height:1.95;font-weight:300;white-space:pre-line;}
+.message strong{color:#dfc8ff;font-weight:400;}
+.emojis{text-align:center;font-size:20px;letter-spacing:8px;margin-top:22px;animation:pulse 2s ease-in-out infinite;}
+.actions{display:flex;gap:12px;justify-content:center;margin-top:26px;flex-wrap:wrap;}
+.btn-fw{background:linear-gradient(135deg,#7c3aed,#a855f7);border:none;border-radius:50px;padding:12px 30px;color:#fff;font-size:13px;font-family:'Lato',sans-serif;cursor:pointer;letter-spacing:0.5px;box-shadow:0 4px 20px rgba(168,85,247,0.4);transition:transform 0.2s,box-shadow 0.2s;}
+.btn-fw:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(168,85,247,0.6);}
+.btn-fw:active{transform:scale(0.97);}
+.btn-music{background:rgba(255,255,255,0.07);border:1px solid rgba(200,160,255,0.3);border-radius:50px;padding:12px 30px;color:#c4a8f0;font-size:13px;font-family:'Lato',sans-serif;cursor:pointer;letter-spacing:0.5px;transition:background 0.3s;}
+.btn-music:hover{background:rgba(255,255,255,0.13);}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes blink{0%,100%{opacity:0.6}50%{opacity:1}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.55}}
+@keyframes openCard{0%{opacity:0;transform:scaleY(0.08) translateY(-30px)}65%{opacity:1;transform:scaleY(1.03)}100%{opacity:1;transform:scaleY(1) translateY(0)}}
+</style>
+
+<canvas id="canvas"></canvas>
+
+<div id="scene">
+  <div id="card-closed" onclick="openCard()">
+    <div class="bow">🎀</div>
+    <div class="ribbon"></div>
+    <div class="ribbon2"></div>
+    <div class="closed-label">Para</div>
+    <div class="closed-name">Kia ✨</div>
+    <div class="closed-icon">🎂</div>
+    <div class="closed-sub">en su día especial</div>
+    <div class="tap-hint">✦ toca para abrir tu tarjeta ✦</div>
+  </div>
+
+  <div id="card-open">
+    <div class="card-top">
+      <div class="open-name">¡Feliz Cumpleaños, Kia! ✨</div>
+      <div class="open-icon">🎂</div>
+      <div class="open-sub">con todo el amor del mundo</div>
+    </div>
+    <div class="divider"></div>
+    <div class="card-inner">
+      <div class="msg-header">💌 Un mensaje con todo el corazón</div>
+      <div class="message">✨🎂 <strong>Feliz cumpleaños, loooooooooooooove</strong> 🎂✨
+
+Hoy quiero aprovechar este día tan especial para recordarte lo mucho que significas para mí. Gracias por tu amistad, por cada momento compartido, por las risas, los consejos y por estar presente incluso en los días más difíciles. Eres una persona increíble, con un corazón enorme, y me siento muy afortunada de tenerte en mi vida.
+
+Deseo que este nuevo año te traiga muchísima felicidad, salud, éxitos y experiencias maravillosas. Que cada uno de tus sueños se acerque un poco más a hacerse realidad y que nunca te falten motivos para sonreír. Mereces todo lo bueno que la vida tiene para ofrecer porque eres una persona verdaderamente especial.
+
+Gracias por ser tú, por tu cariño y por todos los recuerdos que hemos creado juntas. Espero que hoy disfrutes muchísimo, que te consientan, te celebren y que guardes momentos inolvidables.
+
+Te quiero mucho y siempre estaré agradecida por nuestra amistad. 💖✨</div>
+      <div class="emojis">🎉 🎁 🎈</div>
+      <div class="actions">
+        <button class="btn-fw" onclick="launchFireworks()">🎆 ¡Fuegos artificiales!</button>
+        <button class="btn-music" id="musicBtn" onclick="toggleMusic()">♪ Música</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas=document.getElementById('canvas');
+const ctx=canvas.getContext('2d');
+let W,H,stars=[],shooters=[],particles=[];
+
+function resize(){
+  W=canvas.width=window.innerWidth;
+  H=canvas.height=window.innerHeight;
+}
+resize();
+window.addEventListener('resize',resize);
+
+for(let i=0;i<200;i++) stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.3+0.3,ph:Math.random()*Math.PI*2,sp:Math.random()*0.018+0.004});
+setInterval(()=>shooters.push({x:Math.random()*W*0.5+W*0.05,y:Math.random()*H*0.3,vx:3+Math.random()*3,vy:0.8+Math.random()*1.5,life:1,tail:[]}),3500);
+
+function launchFireworks(){
+  for(let b=0;b<7;b++){
+    setTimeout(()=>{
+      const cx=W*(0.15+Math.random()*0.7);
+      const cy=H*(0.08+Math.random()*0.45);
+      const hue=Math.random()*360;
+      for(let i=0;i<90;i++){
+        const angle=(i/90)*Math.PI*2;
+        const spd=2+Math.random()*5;
+        particles.push({x:cx,y:cy,vx:Math.cos(angle)*spd,vy:Math.sin(angle)*spd,life:1,hue,r:Math.random()*2.2+0.8,gravity:0.06+Math.random()*0.04});
+      }
+    },b*180);
+  }
+}
+
+function draw(t){
+  ctx.clearRect(0,0,W,H);
+  stars.forEach(s=>{
+    const a=0.45+0.55*Math.sin(s.ph+t*s.sp);
+    ctx.beginPath();ctx.arc(s.x*W,s.y*H,s.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(220,200,255,${a})`;ctx.fill();
+  });
+  shooters=shooters.filter(s=>s.life>0);
+  shooters.forEach(s=>{
+    s.tail.push({x:s.x,y:s.y});
+    if(s.tail.length>20)s.tail.shift();
+    s.x+=s.vx;s.y+=s.vy;s.life-=0.016;
+    s.tail.forEach((p,i)=>{
+      const a=(i/s.tail.length)*s.life*0.75;
+      ctx.beginPath();ctx.arc(p.x,p.y,1,0,Math.PI*2);
+      ctx.fillStyle=`rgba(230,190,255,${a})`;ctx.fill();
+    });
+  });
+  particles=particles.filter(p=>p.life>0);
+  particles.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.vy+=p.gravity;p.vx*=0.98;p.life-=0.016;
+    const grd=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*2);
+    grd.addColorStop(0,`hsla(${p.hue},100%,75%,${p.life})`);
+    grd.addColorStop(1,`hsla(${p.hue},100%,75%,0)`);
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r*2,0,Math.PI*2);
+    ctx.fillStyle=grd;ctx.fill();
+  });
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+function openCard(){
+  document.getElementById('card-closed').style.display='none';
+  const open=document.getElementById('card-open');
+  open.style.display='block';
+  setTimeout(()=>window.scrollTo({top:0,behavior:'smooth'}),100);
+  launchFireworks();
+}
+
+const audio = new Audio("i-have-a-dream.mp3");
+audio.loop = true;
+
+function toggleMusic() {
+  const btn = document.getElementById('musicBtn');
+
+  if (audio.paused) {
+    audio.play();
+    btn.textContent = '♪ Pausar';
+  } else {
+    audio.pause();
+    btn.textContent = '♪ Música';
+  }
+}
+</script>
