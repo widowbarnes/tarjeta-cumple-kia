@@ -77,6 +77,92 @@ canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-
 @keyframes blink{0%,100%{opacity:0.6}50%{opacity:1}}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.55}}
 @keyframes openCard{0%{opacity:0;transform:scaleY(0.08) translateY(-30px)}65%{opacity:1;transform:scaleY(1.03)}100%{opacity:1;transform:scaleY(1) translateY(0)}}
+/* 📱 RESPONSIVE REAL (TU SCRIPT ORIGINAL ADAPTADO) */
+@media (max-width: 768px) {
+
+  #scene {
+    padding: 20px 12px 40px;
+  }
+
+  /* CARTA CERRADA */
+  #card-closed {
+    width: 92vw;
+    padding: 32px 18px;
+    border-radius: 18px;
+  }
+
+  .closed-name {
+    font-size: 36px;
+  }
+
+  .closed-icon {
+    font-size: 42px;
+    margin: 10px 0;
+  }
+
+  .closed-sub {
+    font-size: 14px;
+  }
+
+  .tap-hint {
+    font-size: 11px;
+  }
+
+  /* CARTA ABIERTA */
+  #card-open {
+    width: 100%;
+  }
+
+  .card-top {
+    padding: 22px 16px;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .open-name {
+    font-size: 26px;
+  }
+
+  .open-icon {
+    font-size: 40px;
+  }
+
+  .card-inner {
+    padding: 18px 14px;
+    border-radius: 0 0 18px 18px;
+  }
+
+  .message {
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+
+  .msg-header {
+    font-size: 10px;
+  }
+
+  /* BOTONES */
+  .actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .btn-fw,
+  .btn-music {
+    width: 100%;
+    padding: 14px;
+    font-size: 14px;
+  }
+
+  .emojis {
+    font-size: 16px;
+    letter-spacing: 4px;
+  }
+
+  canvas {
+    opacity: 0.9; /* reduce carga visual en móvil */
+  }
+}
+  
 </style>
 
 <canvas id="canvas"></canvas>
